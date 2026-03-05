@@ -10,10 +10,6 @@ use Illuminate\Support\Facades\Hash;
 class AuthController extends Controller
 {
     /**
-     * Constructor - Aplicar middleware para prevenir caché
-     */
-
-    /**
      * Mostrar formulario de login
      */
     public function showLogin()

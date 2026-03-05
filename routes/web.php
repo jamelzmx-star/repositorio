@@ -25,7 +25,9 @@ Route::get('/', function () {
 
 // Autenticación (con rate limiting en login)
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::get('/login', [AuthController::class, 'showLogin'])
+    ->name('login')
+    ->middleware('prevent.back.history'); // ← AGREGADO: Middleware para prevenir caché
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:login'); // ← AGREGADO: Rate limiting
     

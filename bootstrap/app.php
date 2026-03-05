@@ -11,9 +11,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Registrar middleware personalizado
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
-            'cliente.permanente' => \App\Http\Middleware\ClientePermanenteMiddleware::class,
+            'prevent.back.history' => \App\Http\Middleware\PreventBackHistory::class,  // ← AGREGAR ESTA LÍNEA
+        ]);
+
+        // Aplicar PreventBackHistory a todas las rutas autenticadas
+        $middleware->appendToGroup('auth', [
+            \App\Http\Middleware\PreventBackHistory::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

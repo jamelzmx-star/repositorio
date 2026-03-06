@@ -55,6 +55,13 @@ Route::middleware(['auth', 'throttle:api'])->prefix('api')->name('api.')->group(
 Route::middleware(['auth', App\Http\Middleware\AdminMiddleware::class])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
     
+    //Agregado para mostrar clientes y citas en el dashboard
+    Route::get('/admin/clientes', [AdminController::class, 'clientes'])
+        ->name('admin.clientes');
+    
+    Route::get('/admin/citas', [AdminController::class, 'citas'])
+        ->name('admin.citas');
+    
     // Gestión de clientes
     Route::get('/clientes', [AdminController::class, 'clientes'])->name('clientes');
     Route::post('/clientes/{user}/aprobar', [AdminController::class, 'aprobarCliente'])->name('clientes.aprobar');
@@ -75,6 +82,9 @@ Route::middleware(['auth', App\Http\Middleware\AdminMiddleware::class])->prefix(
 Route::middleware(['auth', 'throttle:citas'])->prefix('cliente')->name('cliente.')->group(function () {
     Route::get('/dashboard', [CitaController::class, 'dashboard'])->name('dashboard');
     
+     Route::get('/cliente/citas/crear', [CitaController::class, 'create'])
+        ->name('cliente.citas.crear');
+
     // Citas
     Route::get('/citas', [CitaController::class, 'misCitas'])->name('mis-citas');
     Route::get('/citas/crear', [CitaController::class, 'crear'])->name('citas.crear');

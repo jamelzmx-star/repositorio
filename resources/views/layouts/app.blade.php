@@ -371,7 +371,7 @@
                 <div class="logo-container">
                     <i class="bi bi-scissors" style="font-size:1.5rem;color:var(--jamelz-verde-circuito)"></i>
                 </div>
-                JAMELZ
+                BARBER by JAMELZ
             </a>
             
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -522,7 +522,7 @@
                     </p>
                     {{-- Redes sociales --}}
                     <div class="d-flex gap-2 mt-3">
-                        <a href="#" class="footer-social-btn" title="Facebook">
+                        <a href="https://www.facebook.com/share/1CxgWiGB7u/" class="footer-social-btn" title="Facebook">
                             <i class="bi bi-facebook"></i>
                         </a>
                         <a href="#" class="footer-social-btn" title="Instagram">
@@ -543,15 +543,15 @@
                     <ul class="list-unstyled footer-contact-list">
                         <li>
                             <i class="bi bi-telephone-fill"></i>
-                            <a href="tel:+521234567890">+52 123 456 7890</a>
+                            <a href="tel:+527446628995">+52 744 662 8995</a>
                         </li>
                         <li>
                             <i class="bi bi-whatsapp"></i>
-                            <a href="https://wa.me/521234567890" target="_blank">WhatsApp directo</a>
+                            <a href="https://wa.me/527446628995" target="_blank">WhatsApp directo</a>
                         </li>
                         <li>
                             <i class="bi bi-envelope-fill"></i>
-                            <a href="mailto:contacto@jamelz.com">contacto@jamelz.com</a>
+                            <a href="mailto:jamelz.mx@gmail.com">contacto@jamelz.com</a>
                         </li>
                         <li>
                             <i class="bi bi-facebook"></i>

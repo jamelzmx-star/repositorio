@@ -258,6 +258,108 @@
         .table {
             transform: translateZ(0);
         }
+        footer {
+            background: linear-gradient(135deg, var(--jamelz-azul-profundo) 0%, var(--jamelz-verde-circuito) 100%);
+            padding: 3.5rem 0 2rem;
+            margin-top: 5rem;
+        }
+
+        .footer-section-title {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--jamelz-coral);
+            margin-bottom: 1rem;
+        }
+
+        /* Redes sociales */
+        .footer-social-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.14);
+            color: rgba(255,255,255,0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s, border-color 0.2s;
+        }
+
+        .footer-social-btn:hover {
+            background: var(--jamelz-coral);
+            border-color: var(--jamelz-coral);
+            color: #fff;
+        }
+
+        /* Lista de contacto */
+        .footer-contact-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            margin-bottom: 0.65rem;
+            font-size: 0.86rem;
+        }
+
+        .footer-contact-list li i {
+            color: var(--jamelz-turquesa);
+            font-size: 0.95rem;
+            width: 16px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .footer-contact-list a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-contact-list a:hover {
+            color: var(--jamelz-beige);
+        }
+
+        /* Lista de horarios */
+        .footer-schedule-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0.7rem;
+            border-radius: 8px;
+            margin-bottom: 0.35rem;
+            background: rgba(255,255,255,0.05);
+            font-size: 0.84rem;
+        }
+
+        .footer-day {
+            color: rgba(255,255,255,0.7);
+            font-weight: 500;
+        }
+
+        .footer-hours {
+            color: var(--jamelz-beige);
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .footer-hours-closed {
+            color: var(--jamelz-coral);
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        /* Dirección */
+        .footer-address {
+            display: flex;
+            align-items: flex-start;
+            font-size: 0.84rem;
+            color: rgba(255,255,255,0.55);
+            line-height: 1.5;
+        }
     </style>
     
     @yield('styles')
@@ -401,17 +503,104 @@
         </div>
     </main>
 
-    <footer class="text-center">
+        <footer>
         <div class="container">
-            <p class="mb-2 fs-5 fw-bold">
-                <i class="bi bi-scissors"></i> JAMELZ Barbería Premium
-            </p>
-            <p class="mb-0">&copy; {{ date('Y') }} Todos los derechos reservados.</p>
-            <p class="mb-0">
-                <small>
-                    <i class="bi bi-code-slash"></i> Desarrollado con Laravel & ❤️
-                </small>
-            </p>
+            <div class="row gy-4">
+
+                {{-- Columna marca --}}
+                <div class="col-md-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="logo-container">
+                            <i class="bi bi-scissors" style="font-size:1.4rem;color:var(--jamelz-verde-circuito)"></i>
+                        </div>
+                        <span style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:1.5rem;color:var(--jamelz-coral);letter-spacing:2px;">
+                            JAMELZ
+                        </span>
+                    </div>
+                    <p style="color:rgba(255,255,255,0.6);font-size:0.88rem;line-height:1.7;max-width:280px;">
+                        Barbería premium donde el estilo y la precisión se encuentran. Tu imagen, nuestra pasión.
+                    </p>
+                    {{-- Redes sociales --}}
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="#" class="footer-social-btn" title="Facebook">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+                        <a href="#" class="footer-social-btn" title="Instagram">
+                            <i class="bi bi-instagram"></i>
+                        </a>
+                        <a href="https://wa.me/7446628995" class="footer-social-btn" title="WhatsApp">
+                            <i class="bi bi-whatsapp"></i>
+                        </a>
+                        <a href="#" class="footer-social-btn" title="TikTok">
+                            <i class="bi bi-tiktok"></i>
+                        </a>
+                    </div>
+                </div>
+
+                {{-- Columna contacto --}}
+                <div class="col-md-4">
+                    <p class="footer-section-title">Contacto</p>
+                    <ul class="list-unstyled footer-contact-list">
+                        <li>
+                            <i class="bi bi-telephone-fill"></i>
+                            <a href="tel:+521234567890">+52 123 456 7890</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-whatsapp"></i>
+                            <a href="https://wa.me/521234567890" target="_blank">WhatsApp directo</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-envelope-fill"></i>
+                            <a href="mailto:contacto@jamelz.com">contacto@jamelz.com</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-facebook"></i>
+                            <a href="#" target="_blank">JAMELZ Barbería</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-instagram"></i>
+                            <a href="#" target="_blank">@jamelz.barberia</a>
+                        </li>
+                    </ul>
+                </div>
+
+                {{-- Columna horarios --}}
+                <div class="col-md-4">
+                    <p class="footer-section-title">Horarios</p>
+                    <ul class="list-unstyled footer-schedule-list">
+                        <li>
+                            <span class="footer-day">Lunes — Viernes</span>
+                            <span class="footer-hours">9:00 — 19:00</span>
+                        </li>
+                        <li>
+                            <span class="footer-day">Sábado</span>
+                            <span class="footer-hours">9:00 — 18:00</span>
+                        </li>
+                        <li class="footer-closed">
+                            <span class="footer-day">Domingo</span>
+                            <span class="footer-hours-closed">Cerrado</span>
+                        </li>
+                    </ul>
+                    <div class="footer-address mt-3">
+                        <i class="bi bi-geo-alt-fill me-2" style="color:var(--jamelz-coral)"></i>
+                        <span>Tu dirección aquí, Ciudad, Estado</span>
+                    </div>
+                </div>
+
+            </div>
+
+            {{-- Divisor --}}
+            <hr style="border-color:rgba(255,255,255,0.12);margin:2rem 0 1.2rem;">
+
+            {{-- Pie legal --}}
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+                <p class="mb-0" style="color:rgba(255,255,255,0.45);font-size:0.8rem;">
+                    &copy; {{ date('Y') }} JAMELZ Barbería Premium — Todos los derechos reservados.
+                </p>
+                <p class="mb-0" style="color:rgba(255,255,255,0.35);font-size:0.78rem;">
+                    <i class="bi bi-code-slash me-1"></i>Desarrollado con Laravel &amp; ❤️
+                </p>
+            </div>
         </div>
     </footer>
 

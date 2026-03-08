@@ -14,14 +14,14 @@
                     <td>{{ $cita->hora_inicio_formateada }}</td>
                     <td><span class="badge bg-{{ $cita->estado_badge }}">{{ ucfirst($cita->estado) }}</span></td>
                     <td>{{ $cita->precio_mostrar }}</td>
-                    {{-- <td>
+                    <td>
                         @if(in_array($cita->estado, ['pendiente', 'aceptada']))
-                        <form method="POST" action="{{ route('cliente.citas.cancelar', $cita) }}" onsubmit="return confirm('¿Cancelar esta cita?')">
+                        <form method="POST" action="{{ route('cliente.citas.destroy', $cita) }}" onsubmit="return confirm('¿Cancelar esta cita?')">
                             @csrf
                             <button class="btn btn-sm btn-danger">Cancelar</button>
                         </form>
                         @endif
-                    </td> --}}
+                    </td>
                 </tr>
                 @empty
                 <tr><td colspan="6" class="text-center">No tienes citas</td></tr>

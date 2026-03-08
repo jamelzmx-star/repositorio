@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
             'prevent.back.history' => \App\Http\Middleware\PreventBackHistory::class,  // ← AGREGAR ESTA LÍNEA
+            'cliente.permanente' => \App\Http\Middleware\ClientePermanenteMiddleware::class,
         ]);
 
         // Aplicar PreventBackHistory a todas las rutas autenticadas

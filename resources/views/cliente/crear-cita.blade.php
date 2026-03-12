@@ -10,7 +10,7 @@
                 <h4 class="mb-0"><i class="bi bi-calendar-plus"></i> Agendar Nueva Cita</h4>
             </div>
             <div class="card-body">
-                <form method="POST" action="{{ route('cliente.citas.store') }}" id="formCrearCita">
+                <form method="POST" action="{{ route('cliente.citas.guardar') }}" id="formCrearCita">
                     @csrf
 
                     {{-- Servicio --}}

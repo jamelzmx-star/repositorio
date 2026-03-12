@@ -56,8 +56,36 @@
                             <small class="text-muted">{{ $cliente->edad }} años</small>
                         </td>
                         <td>{{ $cliente->email }}</td>
+                        <!-- Teléfono con botón copiar -->
+                        <!-- Teléfono con múltiples acciones -->
                         <td>
-                            <i class="bi bi-telephone"></i> {{ $cliente->telefono }}
+                            <div class="btn-group" role="group">
+                                <!-- Copiar -->
+                                <button 
+                                    type="button" 
+                                    class="btn btn-sm btn-outline-secondary"
+                                    onclick="copiarTelefono('{{ $cliente->telefono }}')"
+                                    title="Copiar">
+                                    <i class="bi bi-clipboard"></i>
+                                </button>
+                                
+                                <!-- WhatsApp -->
+                                <a 
+                                    href="https://wa.me/52{{ preg_replace('/[^0-9]/', '', $cliente->telefono) }}"
+                                    target="_blank"
+                                    class="btn btn-sm btn-outline-success"
+                                    title="WhatsApp">
+                                    <i class="bi bi-whatsapp"></i>
+                                </a>
+                                
+                                <!-- Llamar -->
+                                <a 
+                                    href="tel:{{ $cliente->telefono }}"
+                                    class="btn btn-sm btn-outline-primary"
+                                    title="Llamar">
+                                    <i class="bi bi-telephone"></i>
+                                </a>
+                            </div>
                         </td>
                         <td>
                             <span class="badge bg-{{ $cliente->tipo_cliente == 'permanente' ? 'success' : 'warning' }}">
@@ -73,31 +101,35 @@
                             <small class="text-muted">{{ $cliente->created_at->format('d/m/Y') }}</small>
                         </td>
                         <td>
-                            {{-- Botón de WhatsApp --}}
-                            <a 
-                                href="https://wa.me/52{{ preg_replace('/[^0-9]/', '', $cliente->telefono) }}?text={{ urlencode('Hola ' . $cliente->nombre . ', soy de JAMELZ Barbería. ') }}" 
-                                target="_blank" 
-                                class="btn btn-sm btn-success"
-                                data-bs-toggle="tooltip"
-                                data-bs-placement="top"
-                                title="Enviar mensaje de WhatsApp a {{ $cliente->nombre }}">
-                                <i class="bi bi-whatsapp"></i> WhatsApp
-                            </a>
-
-                            {{-- Botón Ver Detalles --}}
-                            <button 
-                                class="btn btn-sm btn-info" 
-                                data-bs-toggle="modal" 
-                                data-bs-target="#detalles{{ $cliente->id }}">
-                                <i class="bi bi-eye"></i> Ver
-                            </button>
-
-                            {{-- Botón Ver Citas --}}
-                            <a 
-                                href="{{ route('admin.citas', ['user_id' => $cliente->id]) }}" 
-                                class="btn btn-sm btn-primary">
-                                <i class="bi bi-calendar-check"></i> Citas
-                            </a>
+                            <div class="btn-group" role="group">
+                                <!-- Ver historial detallado -->
+                                {{-- <a href="{{ route('admin.clientes.historial', $cliente) }}" 
+                                class="btn btn-sm btn-primary"
+                                title="Ver historial completo">
+                                    <i class="bi bi-clock-history"></i>
+                                </a> --}}
+                                
+                                <!-- Ver citas -->
+                                <a href="{{ route('admin.citas', ['user_id' => $cliente->id]) }}" 
+                                class="btn btn-sm btn-info"
+                                title="Ver citas">
+                                    <i class="bi bi-calendar-check"></i>
+                                </a>
+                                
+                                <!-- Aprobar cliente (si es temporal) -->
+                                @if($cliente->tipo_cliente == 'temporal')
+                                <form method="POST" action="{{ route('admin.clientes.aprobar', $cliente) }}" class="d-inline">
+                                    @csrf
+                                    <button 
+                                        type="submit" 
+                                        class="btn btn-sm btn-success"
+                                        title="Hacer permanente"
+                                        onclick="return confirm('¿Hacer permanente a este cliente?')">
+                                        <i class="bi bi-check-circle"></i>
+                                    </button>
+                                </form>
+                                @endif
+                            </div>
                         </td>
                     </tr>
 
@@ -268,10 +300,26 @@
 
 @section('scripts')
 <script>
+    // Función para copiar al clipboard
+    function copiarTelefono(telefono) {
+        navigator.clipboard.writeText(telefono).then(() => {
+            // Mostrar feedback visual
+            Swal.fire({
+                icon: 'success',
+                title: '¡Copiado!',
+                text: `Teléfono ${telefono} copiado al portapapeles`,
+                timer: 1500,
+                showConfirmButton: false
+            });
+        }).catch(err => {
+            console.error('Error al copiar:', err);
+        });
+    }
     // Inicializar tooltips de Bootstrap
     var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
     var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl)
     });
+    
 </script>
 @endsection

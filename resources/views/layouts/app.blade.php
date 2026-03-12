@@ -371,7 +371,7 @@
                 <div class="logo-container">
                     <i class="bi bi-scissors" style="font-size:1.5rem;color:var(--jamelz-verde-circuito)"></i>
                 </div>
-                BARBER by JAMELZ
+                CAMILO 2.0 by JAMELZ
             </a>
             
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -518,7 +518,7 @@
                         </span>
                     </div>
                     <p style="color:rgba(255,255,255,0.6);font-size:0.88rem;line-height:1.7;max-width:280px;">
-                        Barbería premium donde el estilo y la precisión se encuentran. Tu imagen, nuestra pasión.
+                        Camilo 2.0 donde el estilo y la precisión se encuentran. Tu imagen, nuestra pasión.
                     </p>
                     {{-- Redes sociales --}}
                     <div class="d-flex gap-2 mt-3">
@@ -595,7 +595,7 @@
             {{-- Pie legal --}}
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
                 <p class="mb-0" style="color:rgba(255,255,255,0.45);font-size:0.8rem;">
-                    &copy; {{ date('Y') }} JAMELZ Barbería Premium — Todos los derechos reservados.
+                    &copy; {{ date('Y') }} Camilo 2.0 — Todos los derechos reservados.
                 </p>
                 <p class="mb-0" style="color:rgba(255,255,255,0.35);font-size:0.78rem;">
                     <i class="bi bi-code-slash me-1"></i>Desarrollado con Laravel &amp; ❤️

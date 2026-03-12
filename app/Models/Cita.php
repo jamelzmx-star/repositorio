@@ -50,6 +50,14 @@ class Cita extends Model
     }
 
     /**
+     * Relación con reseña
+     */
+    public function resena()
+    {
+        return $this->hasOne(Resena::class);
+    }
+
+    /**
      * Scope para citas pendientes
      */
     public function scopePendientes($query)
@@ -95,6 +103,25 @@ class Cita extends Model
     public function isAceptada(): bool
     {
         return $this->estado === 'aceptada';
+    }
+
+    /**
+    * Verificar si la cita tiene reseña
+    */
+    public function tieneResena(): bool
+    {
+        return $this->resena()->exists();
+    }
+
+    /**
+     * Verificar si la cita puede ser reseñada
+     * (Solo citas aceptadas y pasadas)
+     */
+    public function puedeSerResenada(): bool
+    {
+        return $this->estado === 'aceptada' 
+            && $this->fecha < today() 
+            && !$this->tieneResena();
     }
 
     /**

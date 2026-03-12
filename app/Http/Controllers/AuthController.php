@@ -31,40 +31,108 @@ class AuthController extends Controller
             'email' => 'required|email',
             'password' => 'required',
         ]);
-
-        // Verificar si marcó "Recordarme"
-        $remember = $request->filled('remember');
-
-        // Intentar autenticación
+    
+        $remember = $request->boolean('remember');
+    
         if (Auth::attempt($credentials, $remember)) {
-            // Regenerar sesión para prevenir session fixation
             $request->session()->regenerate();
-
-            // Log de actividad (opcional)
-            \Log::info('Usuario inició sesión', [
-                'user_id' => Auth::id(),
-                'email' => Auth::user()->email,
-                'remember' => $remember,
-                'ip' => $request->ip(),
-            ]);
-
-            // Mensaje de bienvenida
-            $mensaje = $remember 
-                ? '¡Bienvenido! Tu sesión permanecerá activa.'
-                : '¡Bienvenido! Recuerda cerrar sesión al terminar.';
-
+            
+            $user = Auth::user();
+    
+            // ✅ AGREGAR: Notificaciones al iniciar sesión
+            $this->mostrarNotificacionesLogin($user);
+    
             // Redirigir según el rol
-            if (Auth::user()->isAdmin()) {
-                return redirect()->intended('/admin/dashboard')->with('success', $mensaje);
+            if ($user->isAdmin()) {
+                return redirect()->intended(route('admin.dashboard'))
+                    ->with('success', "¡Bienvenido de vuelta, {$user->nombre}!");
             }
-
-            return redirect()->intended('/cliente/dashboard')->with('success', $mensaje);
+    
+            return redirect()->intended(route('cliente.dashboard'))
+                ->with('success', "¡Hola {$user->nombre}! Bienvenido de vuelta.");
         }
-
-        // Login fallido
+    
         return back()->withErrors([
             'email' => 'Las credenciales no coinciden con nuestros registros.',
-        ])->onlyInput('email');
+        ])->withInput($request->only('email'));
+    }
+    
+    // ✅ AGREGAR: Método nuevo para notificaciones
+    protected function mostrarNotificacionesLogin($user)
+    {
+        if ($user->isAdmin()) {
+            // Notificaciones para admin
+            $citasPendientes = \App\Models\Cita::where('estado', 'pendiente')->count();
+            
+            if ($citasPendientes > 0) {
+                session()->flash('info', "Tienes {$citasPendientes} citas pendientes de aprobación.");
+            }
+    
+            // Nuevas reseñas
+            $nuevasResenas = \App\Models\Resena::whereDate('created_at', '>=', now()->subDays(7))->count();
+            if ($nuevasResenas > 0) {
+                session()->flash('info', "Hay {$nuevasResenas} reseñas nuevas de la última semana.");
+            }
+    
+        } else {
+            // Notificaciones para cliente
+            
+            // 1. Citas pendientes de aprobar
+            $citasPendientes = $user->citas()->where('estado', 'pendiente')->count();
+            if ($citasPendientes > 0) {
+                session()->flash('info', "Tienes {$citasPendientes} cita(s) esperando aprobación.");
+            }
+    
+            // 2. Citas aprobadas próximas (próximas 7 días)
+            $proximasCitas = $user->citas()
+                ->where('estado', 'aceptada')
+                ->whereBetween('fecha', [now(), now()->addDays(7)])
+                ->count();
+            
+            if ($proximasCitas > 0) {
+                session()->flash('success', "Tienes {$proximasCitas} cita(s) confirmada(s) para los próximos 7 días.");
+            }
+    
+            // 3. Citas que pueden ser reseñadas
+            $citasParaResenar = $user->citas()
+                ->where('estado', 'aceptada')
+                ->where('fecha', '<', today())
+                ->whereDoesntHave('resena')
+                ->count();
+            
+            if ($citasParaResenar > 0) {
+                session()->flash('warning', "Tienes {$citasParaResenar} cita(s) completada(s) que puedes reseñar. ¡Tu opinión es importante!");
+            }
+    
+            // 4. Recordatorio si tiene cita HOY
+            $citaHoy = $user->citas()
+                ->where('estado', 'aceptada')
+                ->whereDate('fecha', today())
+                ->first();
+            
+            if ($citaHoy) {
+                session()->flash('warning', "¡Recordatorio! Tienes una cita HOY a las {$citaHoy->hora_inicio}. No olvides asistir.");
+            }
+    
+            // 5. Citas rechazadas recientemente (últimos 7 días)
+            $citasRechazadas = $user->citas()
+                ->where('estado', 'rechazada')
+                ->whereDate('updated_at', '>=', now()->subDays(7))
+                ->count();
+            
+            if ($citasRechazadas > 0) {
+                session()->flash('error', "Tienes {$citasRechazadas} cita(s) que fueron rechazadas. Revisa los detalles en 'Mis Citas'.");
+            }
+    
+            // 6. Verificar si es cliente temporal
+            if ($user->isTemporal()) {
+                $citasCompletadas = $user->citas()->where('estado', 'aceptada')->count();
+                
+                if ($citasCompletadas >= 3) {
+                    session()->flash('info', "¡Has completado {$citasCompletadas} citas! Contacta al administrador para convertirte en cliente permanente.");
+                }
+            }
+        }
     }
 
     /**

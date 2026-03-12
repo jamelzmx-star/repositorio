@@ -14,7 +14,7 @@ class AdminController extends Controller
      * Dashboard del administrador
      * FUSIONADO: Toma lo mejor de ambas versiones
      */
-    public function dashboard()
+        public function dashboard()
     {
         // Estadísticas generales (versión mejorada)
         $stats = [
@@ -33,6 +33,13 @@ class AdminController extends Controller
                 ->whereMonth('fecha', now()->month)
                 ->whereYear('fecha', now()->year)
                 ->sum('precio_final') ?? 0,
+                
+            // ✅ AGREGAR: Estadísticas de reseñas
+            'total_resenas' => \App\Models\Resena::count(),
+            'promedio_resenas' => round(\App\Models\Resena::avg('calificacion') ?? 0, 1),
+            'resenas_mes' => \App\Models\Resena::whereMonth('created_at', now()->month)
+                ->whereYear('created_at', now()->year)
+                ->count(),
         ];
 
         // Citas pendientes de aprobación
@@ -52,8 +59,16 @@ class AdminController extends Controller
             ->take(10)
             ->get();
 
-        return view('admin.dashboard', compact('stats', 'citasPendientes', 'proximasCitas'));
+        // ✅ AGREGAR: Reseñas recientes
+        $resenasRecientes = \App\Models\Resena::with(['user', 'cita.servicio'])
+            ->where('visible', true)
+            ->orderBy('created_at', 'desc')
+            ->take(5)
+            ->get();
+
+        return view('admin.dashboard', compact('stats', 'citasPendientes', 'proximasCitas', 'resenasRecientes'));
     }
+
 
     /**
      * Gestión de clientes
@@ -254,5 +269,64 @@ class AdminController extends Controller
         
         $estado = $servicio->activo ? 'activado' : 'desactivado';
         return back()->with('success', "Servicio {$estado} exitosamente.");
+    }
+
+    /**
+     * Ver historial detallado de un cliente
+     */
+    public function historialCliente(User $user)
+    {
+        // Verificar que sea un cliente
+        if ($user->role !== 'cliente') {
+            return back()->with('error', 'Este usuario no es un cliente.');
+        }
+
+        // Cargar citas con relaciones
+        $citas = Cita::where('user_id', $user->id)
+            ->with(['servicio', 'resena'])
+            ->orderBy('fecha', 'desc')
+            ->orderBy('hora_inicio', 'desc')
+            ->paginate(20);
+
+        // Estadísticas del cliente
+        $stats = [
+            // Citas por estado
+            'total_citas' => Cita::where('user_id', $user->id)->count(),
+            'citas_pendientes' => Cita::where('user_id', $user->id)->where('estado', 'pendiente')->count(),
+            'citas_aceptadas' => Cita::where('user_id', $user->id)->where('estado', 'aceptada')->count(),
+            'citas_rechazadas' => Cita::where('user_id', $user->id)->where('estado', 'rechazada')->count(),
+            'citas_canceladas' => Cita::where('user_id', $user->id)->where('estado', 'cancelada')->count(),
+            'citas_completadas' => Cita::where('user_id', $user->id)
+                ->where('estado', 'aceptada')
+                ->where('fecha', '<', today())
+                ->count(),
+
+            // Financiero
+            'total_gastado' => Cita::where('user_id', $user->id)
+                ->where('estado', 'aceptada')
+                ->sum('precio_final') ?? 0,
+
+            // Servicios favoritos (top 5)
+            'servicios_favoritos' => Cita::where('user_id', $user->id)
+                ->where('estado', 'aceptada')
+                ->select('servicio_id', \DB::raw('COUNT(*) as total'))
+                ->groupBy('servicio_id')
+                ->orderBy('total', 'desc')
+                ->take(5)
+                ->get()
+                ->map(function($item) {
+                    $servicio = Servicio::find($item->servicio_id);
+                    return (object)[
+                        'nombre' => $servicio->nombre ?? 'Desconocido',
+                        'total' => $item->total
+                    ];
+                }),
+
+            // Reseñas
+            'total_resenas' => \App\Models\Resena::where('user_id', $user->id)->count(),
+            'promedio_calificacion' => round(\App\Models\Resena::where('user_id', $user->id)->avg('calificacion') ?? 0, 1),
+        ];
+
+        return view('admin.historial-cliente', compact('user', 'citas', 'stats'))->with('cliente', $user);
     }
 }

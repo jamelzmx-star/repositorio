@@ -56,7 +56,8 @@
         <div class="card stat-card success">
             <div class="card-body text-center">
                 <i class="bi bi-star" style="font-size: 3rem;"></i>
-                <h3 class="mt-3">{{ $stats['clientes_permanentes'] }}</h3>
+                {{-- ✅ FIX Bug 4: Key corregida de 'clientes_permanentes' a 'permanentes' --}}
+                <h3 class="mt-3">{{ $stats['permanentes'] }}</h3>
                 <p class="mb-0">Clientes Permanentes</p>
             </div>
         </div>
@@ -68,6 +69,91 @@
                 <i class="bi bi-cash-stack" style="font-size: 3rem;"></i>
                 <h3 class="mt-3">${{ number_format($stats['ingresos_mes'], 2) }}</h3>
                 <p class="mb-0">Ingresos del Mes</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sección de Reseñas Recientes -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-star-fill"></i> Reseñas Recientes
+                        <span class="badge bg-dark">{{ $stats['promedio_resenas'] }}/5</span>
+                    </h5>
+                    <a href="{{ route('admin.resenas') }}" class="btn btn-sm btn-dark">
+                        Ver todas <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                @if($resenasRecientes->count() > 0)
+                    <div class="row">
+                        @foreach($resenasRecientes as $resena)
+                        <div class="col-md-4 mb-3">
+                            <div class="card border-warning">
+                                <div class="card-body">
+                                    <!-- Usuario y fecha -->
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="mb-0">{{ $resena->user->nombre_completo }}</h6>
+                                        <small class="text-muted">{{ $resena->created_at->diffForHumans() }}</small>
+                                    </div>
+
+                                    <!-- Calificación -->
+                                    <div class="mb-2">
+                                        {!! $resena->estrellas_html !!}
+                                        <span class="badge bg-primary ms-2">{{ $resena->calificacion }}/5</span>
+                                    </div>
+
+                                    <!-- Comentario -->
+                                    @if($resena->comentario)
+                                    <p class="mb-2 small">
+                                        {{ Str::limit($resena->comentario, 100) }}
+                                    </p>
+                                    @endif
+
+                                    <!-- Servicio -->
+                                    <small class="text-muted">
+                                        <i class="bi bi-scissors"></i> {{ $resena->cita->servicio->nombre }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+
+                    <!-- Resumen -->
+                    <div class="alert alert-info mb-0">
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <h4 class="mb-0">{{ $stats['total_resenas'] }}</h4>
+                                <small>Total Reseñas</small>
+                            </div>
+                            <div class="col-md-3">
+                                <h4 class="mb-0">{{ $stats['promedio_resenas'] }}/5</h4>
+                                <small>Promedio General</small>
+                            </div>
+                            <div class="col-md-3">
+                                <h4 class="mb-0">{{ $stats['resenas_mes'] }}</h4>
+                                <small>Este Mes</small>
+                            </div>
+                            <div class="col-md-3">
+                                <h4 class="mb-0">
+                                    {{ $stats['total_resenas'] > 0 ? round((\App\Models\Resena::where('calificacion', '>=', 4)->count() / $stats['total_resenas']) * 100) : 0 }}%
+                                </h4>
+                                <small>Satisfacción (4-5★)</small>
+                            </div>
+                        </div>
+                    </div>
+                @else
+                    <div class="alert alert-warning text-center mb-0">
+                        <i class="bi bi-info-circle"></i> No hay reseñas todavía. 
+                        Los clientes podrán dejar reseñas después de completar sus citas.
+                    </div>
+                @endif
             </div>
         </div>
     </div>

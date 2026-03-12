@@ -5,18 +5,14 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CitaController;
 use App\Http\Controllers\CalendarioController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ResenaController;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes - VERSIÓN CORREGIDA
+| Web Routes
 |--------------------------------------------------------------------------
 */
 
-/*
-|--------------------------------------------------------------------------
-| Ruta raíz (Home)
-|--------------------------------------------------------------------------
-*/
 Route::get('/', function () {
     if (auth()->check()) {
         if (auth()->user()->isAdmin()) {
@@ -29,22 +25,19 @@ Route::get('/', function () {
 
 /*
 |--------------------------------------------------------------------------
-| Rutas de Autenticación (Guest)
+| Autenticación (Guest)
 |--------------------------------------------------------------------------
 */
 Route::middleware(['guest', 'prevent.back.history'])->group(function () {
-    // Login
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])
-        ->middleware('throttle:5,1'); // 5 intentos por minuto
-    
-    // Register
+        ->middleware('throttle:5,1');
+
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])
-        ->middleware('throttle:10,1'); // 10 registros por minuto
+        ->middleware('throttle:10,1');
 });
 
-// Logout
 Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout')
     ->middleware('auth');
@@ -55,24 +48,29 @@ Route::post('/logout', [AuthController::class, 'logout'])
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'admin', 'prevent.back.history'])->prefix('admin')->name('admin.')->group(function () {
-    
-    // Dashboard
+
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
-    
-    // ========== GESTIÓN DE CLIENTES ==========
+
+    // Gestión de clientes
     Route::get('/clientes', [AdminController::class, 'clientes'])->name('clientes');
     Route::post('/clientes/{user}/aprobar', [AdminController::class, 'aprobarCliente'])->name('clientes.aprobar');
-    
-    // ========== GESTIÓN DE CITAS ==========
+
+    // Gestión de citas
     Route::get('/citas', [AdminController::class, 'citas'])->name('citas');
     Route::post('/citas/{cita}/aprobar', [AdminController::class, 'aprobar'])->name('citas.aprobar');
     Route::post('/citas/{cita}/rechazar', [AdminController::class, 'rechazar'])->name('citas.rechazar');
-    
-    // ========== GESTIÓN DE SERVICIOS ==========
+
+    // Gestión de servicios
     Route::get('/servicios', [AdminController::class, 'servicios'])->name('servicios');
     Route::post('/servicios/crear', [AdminController::class, 'crearServicio'])->name('servicios.crear');
     Route::put('/servicios/{servicio}/actualizar', [AdminController::class, 'actualizarServicio'])->name('servicios.actualizar');
     Route::post('/servicios/{servicio}/toggle', [AdminController::class, 'toggleServicio'])->name('servicios.toggle');
+
+    // Gestión de reseñas
+    Route::get('/resenas', [ResenaController::class, 'index'])->name('resenas');
+    Route::post('/resenas/{resena}/toggle', [ResenaController::class, 'toggleVisibilidad'])->name('resenas.toggle');
+    Route::delete('/resenas/{resena}', [ResenaController::class, 'eliminar'])->name('resenas.eliminar');
+
 });
 
 /*
@@ -81,33 +79,37 @@ Route::middleware(['auth', 'admin', 'prevent.back.history'])->prefix('admin')->n
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'prevent.back.history'])->prefix('cliente')->name('cliente.')->group(function () {
-    
-    // Dashboard
-    Route::get('/dashboard', function () {
-        return view('cliente.dashboard');
-    })->name('dashboard');
-    
-    // ========== MIS CITAS ==========
+
+    // ✅ FIX Bug 2: Delegar al controlador para que pase las variables correctas a la vista
+    Route::get('/dashboard', [CitaController::class, 'dashboard'])->name('dashboard');
+
+    // Mis citas
     Route::get('/mis-citas', [CitaController::class, 'misCitas'])->name('mis-citas');
-    
-    // ========== CREAR CITA ==========
-    Route::get('/citas/crear', [CitaController::class, 'create'])->name('citas.crear');
-    Route::post('/citas', [CitaController::class, 'store'])
-        ->middleware('throttle:10,1') // 10 citas por minuto
-        ->name('citas.store');
-    
-    // ========== CANCELAR CITA ==========
-    Route::delete('/citas/{cita}', [CitaController::class, 'destroy'])->name('citas.destroy');
-    
-    // ========== HISTORIAL (solo clientes permanentes) ==========
+
+    // ✅ FIX Bug 1: Nombres de métodos corregidos (crear/guardar/cancelar)
+    Route::get('/citas/crear', [CitaController::class, 'crear'])->name('citas.crear');
+    Route::post('/citas', [CitaController::class, 'guardar'])
+        ->middleware('throttle:10,1')
+        ->name('citas.guardar');
+    Route::post('/citas/{cita}/cancelar', [CitaController::class, 'cancelar'])->name('citas.cancelar');
+
+    // Historial (solo clientes permanentes)
     Route::get('/historial', [CitaController::class, 'historial'])
         ->middleware('cliente.permanente')
         ->name('historial');
+    
+    // Rutas de reseñas
+    Route::get('/citas/{cita}/resena', [ResenaController::class, 'crear'])->name('resenas.crear');
+    Route::post('/citas/{cita}/resena', [ResenaController::class, 'guardar'])->name('resenas.guardar');
+
+    // Historial detallado de clientes (Admin)
+    Route::get('/clientes/{user}/historial', [AdminController::class, 'historialCliente'])->name('clientes.historial');
+
 });
 
 /*
 |--------------------------------------------------------------------------
-| Calendario (accesible para todos los autenticados)
+| Calendario
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth'])->group(function () {
@@ -121,7 +123,8 @@ Route::middleware(['auth'])->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth'])->prefix('api')->name('api.')->group(function () {
-    Route::post('/verificar-disponibilidad', [CitaController::class, 'verificarDisponibilidad'])
-        ->middleware('throttle:60,1') // 60 peticiones por minuto
+    // ✅ FIX Bug 3: Nombre de método corregido (verificarDisponibilidadApi)
+    Route::post('/verificar-disponibilidad', [CitaController::class, 'verificarDisponibilidadApi'])
+        ->middleware('throttle:60,1')
         ->name('verificar-disponibilidad');
 });
